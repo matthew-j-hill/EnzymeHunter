@@ -23,6 +23,10 @@ runs:
     maximum-separation EC) instead of dropping them
   - the first DIAMOND hit is kept (EnzymeHunter.py reads it as a header line
     and loses it)
+  - PyTorch >= 2.6 refuses to load the ESM-2 checkpoints (torch.load now
+    defaults to weights_only=True and they contain an argparse.Namespace);
+    the run sets TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1, for this process and the
+    ESM extraction it starts. Only use it with checkpoints from a trusted source.
 
 Steps (as in EnzymeHunter.py): ESM-2 3B mean embedding (layer 36) + ResNet-101
 features of the ESM-2 650M contact map (contact probability > 0.08) ->
@@ -46,6 +50,9 @@ import time
 from pathlib import Path
 
 NAME = "query"
+
+# ESM-2 checkpoints hold an argparse.Namespace; PyTorch >= 2.6 needs this to load them
+os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
 
 
 def log(msg):
